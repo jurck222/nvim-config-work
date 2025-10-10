@@ -89,9 +89,16 @@ P.S. You can delete this when you're done too. It's your config now! :)
 --  NOTE: Must happen before plugins are loaded (otherwise wrong leader will be used)
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
+-- Use a dedicated Python for the provider (fixes PEP 668 on Homebrew Python)
+vim.g.python3_host_prog = vim.fn.expand '~/.venvs/nvim/bin/python'
+
+-- Optional: silence providers you don't need
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_ruby_provider = 0
+vim.g.have_nerd_font = true
+
 
 -- Set to true if you have a Nerd Font installed and selected in the terminal
-vim.g.have_nerd_font = false
 
 -- [[ Setting options ]]
 -- See `:help vim.o`
@@ -271,6 +278,8 @@ require('lazy').setup({
   -- options to `gitsigns.nvim`.
   --
   -- See `:help gitsigns` to understand what the configuration keys do
+  { import = "kickstart.plugins" }, -- loads lua/kickstart/plugins/*.lua (includes neo-tree.lua)
+  { import = "custom.plugins" },
   { -- Adds git related signs to the gutter, as well as utilities for managing changes
     'lewis6991/gitsigns.nvim',
     opts = {
@@ -1010,6 +1019,13 @@ require('lazy').setup({
       lazy = '💤 ',
     },
   },
+})
+
+vim.api.nvim_create_autocmd("User", {
+  pattern = "VeryLazy",
+  callback = function()
+    pcall(require, "custom.keymaps")
+  end,
 })
 
 -- The line beneath this is called `modeline`. See `:help modeline`
